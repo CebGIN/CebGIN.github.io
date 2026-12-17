@@ -119,6 +119,18 @@ export const copy = {
         link: 'https://github.com/CebGIN/Idio',
         demo: 'https://idio-five.vercel.app',
       },
+      {
+        title: 'mandarina',
+        desc: 'Minimal 3D engine in Java 21 built around a priority-ordered game loop, with ECS, annotation processor, debug UI and LWJGL/OpenGL 3.3 renderer.',
+        stack: 'Java 21 · LWJGL · OpenGL',
+        link: 'https://github.com/CebGIN/mandarina',
+      },
+      {
+        title: 'HomeLab',
+        desc: 'Documented Proxmox home lab: LXC containers, NAS, Tailscale subnet router, hardened SSH, restic backups and an automated 34,045-file migration (0 errors).',
+        stack: 'Proxmox · Linux · Tailscale · restic',
+        link: 'https://github.com/CebGIN/HomeLab',
+      },
     ],
     stackSection: {
       eyebrow: 'Toolbox',
@@ -249,6 +261,18 @@ export const copy = {
         stack: 'HTML · CSS · JS',
         link: 'https://github.com/CebGIN/Idio',
         demo: 'https://idio-five.vercel.app',
+      },
+      {
+        title: 'mandarina',
+        desc: 'Motor 3D mínimo en Java 21 alrededor de un bucle de juego ordenado por prioridad, con ECS, procesador de anotaciones, UI de depuración y render LWJGL/OpenGL 3.3.',
+        stack: 'Java 21 · LWJGL · OpenGL',
+        link: 'https://github.com/CebGIN/mandarina',
+      },
+      {
+        title: 'HomeLab',
+        desc: 'Homelab Proxmox documentado: contenedores LXC, NAS, subnet router de Tailscale, SSH endurecido, respaldos restic y migración automática de 34.045 archivos (0 errores).',
+        stack: 'Proxmox · Linux · Tailscale · restic',
+        link: 'https://github.com/CebGIN/HomeLab',
       },
     ],
     stackSection: {
