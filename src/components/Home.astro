@@ -177,6 +177,7 @@ const readTime = (body: string | undefined) => Math.max(1, Math.round((body ?? '
   </div>
 </section>
 
+{posts.length > 0 && (
 <section id="writing" class="divider">
   <div class="wrap">
     <div class="section-head" style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:flex-end; gap:18px; max-width:none;">
@@ -205,6 +206,7 @@ const readTime = (body: string | undefined) => Math.max(1, Math.round((body ?? '
     </div>
   </div>
 </section>
+)}
 
 <section id="contact" class="divider">
   <div class="wrap">

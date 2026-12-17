@@ -39,7 +39,7 @@ export const copy = {
       back: 'All notes',
       backHome: 'Back to portfolio',
       minRead: 'min read',
-      empty: 'No posts yet. The first process notes are on their way.',
+      empty: 'First process notes are being prepared from dedicated project interviews — coming soon.',
     },
     hero: {
       badge: 'Open to remote freelance / contract · 10–15 h/week · async-friendly',
@@ -182,7 +182,7 @@ export const copy = {
       back: 'Todas las notas',
       backHome: 'Volver al portafolio',
       minRead: 'min de lectura',
-      empty: 'Aún no hay notas. Las primeras notas de proceso están en camino.',
+      empty: 'Las primeras notas de proceso se están preparando a partir de entrevistas dedicadas a cada proyecto — muy pronto.',
     },
     hero: {
       badge: 'Disponible para freelance / contrato remoto · 10–15 h/semana · horario flexible',
@@ -492,11 +492,11 @@ export const projects: Record<Lang, Project[]> = {
       kicker: 'Data structures · C++',
       period: 'Apr 2026',
       summary:
-        'A succession simulator for a mafia family built on a hand-written binary tree and linked list, with CSV persistence and a console UI.',
+        'A succession simulator for a mafia family built on a hand-written binary tree and linked list, with CSV persistence and a console UI on GuayabaTUIEngine.',
       role: 'Author — tree/list implementation, CSV reader, business rules, scenes and UI.',
       bullets: [
         'Binary tree succession logic with custom linked list and CSV data loading.',
-        'Console scenes built with the Guayaba console engine; being migrated to the current GuayabaTUIEngine.',
+        'Console UI migrated to GuayabaTUIEngine v1.4.0-alpha (Dec 2026); builds and runs on Linux with CMake.',
       ],
       stack: ['C++', 'Data structures', 'CSV', 'Guayaba'],
       link: 'https://github.com/CebGIN/EDD_Proyecto',
@@ -681,11 +681,11 @@ export const projects: Record<Lang, Project[]> = {
       kicker: 'Estructuras de datos · C++',
       period: 'Abr 2026',
       summary:
-        'Simulador de sucesión para una familia mafiosa construido sobre un árbol binario y una lista enlazada hechos a mano, con persistencia CSV e interfaz en consola.',
+        'Simulador de sucesión para una familia mafiosa construido sobre un árbol binario y una lista enlazada hechos a mano, con persistencia CSV e interfaz en consola sobre GuayabaTUIEngine.',
       role: 'Autor — árbol/lista, lector CSV, reglas de negocio, escenas y UI.',
       bullets: [
         'Lógica de sucesión con árbol binario, lista enlazada propia y carga de datos CSV.',
-        'Escenas en consola sobre el motor Guayaba; en migración a la versión actual de GuayabaTUIEngine.',
+        'Interfaz migrada a GuayabaTUIEngine v1.4.0-alpha (dic 2026); compila y corre en Linux con CMake.',
       ],
       stack: ['C++', 'Estructuras de datos', 'CSV', 'Guayaba'],
       link: 'https://github.com/CebGIN/EDD_Proyecto',
