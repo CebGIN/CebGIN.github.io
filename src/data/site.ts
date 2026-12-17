@@ -432,11 +432,11 @@ export const projects: Record<Lang, Project[]> = {
       kicker: 'Godot playlab · 3D prototypes',
       period: 'Oct 2024 – present',
       summary:
-        'A long-running Godot playlab: Iniciativa Pupitre is a first-person 3D physics prototype with elastic rope “web shooters”, kickable objects and dynamic camera feel; alongside it sit 14 small Godot prototypes from a 31-games challenge.',
+        'A long-running Godot playlab. Iniciativa Pupitre is a first-person 3D physics prototype with elastic rope “web shooters”, kickable objects and dynamic camera feel. It grew out of 31Games, a personal challenge to make one game a day and publish it as an Instagram reel.',
       role: 'Author — physics movement, elastic rope system, camera feel, interaction and debug room.',
       bullets: [
         'First-person controller with run/slide/crouch, head-bob, dynamic FOV, spring joints and an elastic rope binding objects together.',
-        '14 prototype projects in Godot 4 (platformer, racer, rope, voley, mousy and more); experiment ground for state machines and 3D movement.',
+        '31Games: 14 prototype projects in Godot 4 (platformer, racer, rope, voley, mousy and more), built one per day and shared as reels on Instagram.',
       ],
       stack: ['Godot 4', 'GDScript', '3D physics', 'Game feel'],
       status: 'Source private — video showcase coming soon',
@@ -603,11 +603,11 @@ export const projects: Record<Lang, Project[]> = {
       kicker: 'Laboratorio Godot · prototipos 3D',
       period: 'Oct 2024 – presente',
       summary:
-        'Un laboratorio Godot de largo aliento: Iniciativa Pupitre es un prototipo 3D en primera persona con «web shooters» de cuerda elástica, objetos pateables y cámara con sensación dinámica; al lado viven 14 prototipos pequeños de un reto de 31 juegos.',
+        'Un laboratorio Godot de largo aliento. Iniciativa Pupitre es un prototipo 3D en primera persona con «web shooters» de cuerda elástica, objetos pateables y cámara con sensación dinámica. Nació de 31Games, un reto personal de hacer un juego al día y publicarlo como reel en Instagram.',
       role: 'Autor — movimiento físico, sistema de cuerda elástica, sensación de cámara, interacción y sala de depuración.',
       bullets: [
         'Controlador en primera persona con correr/deslizarse/agacharse, head-bob, FOV dinámico, joints con resorte y cuerda elástica que ata objetos.',
-        '14 proyectos prototipo en Godot 4 (platformer, racer, cuerda, voley, mousy y más); campo de pruebas de máquinas de estado y movimiento 3D.',
+        '31Games: 14 proyectos prototipo en Godot 4 (platformer, racer, cuerda, voley, mousy y más), hechos uno al día y compartidos como reels en Instagram.',
       ],
       stack: ['Godot 4', 'GDScript', 'Física 3D', 'Game feel'],
       status: 'Código privado — video showcase muy pronto',
