@@ -1,0 +1,224 @@
+---
+import { getCollection } from 'astro:content';
+import { copy, projects, LINKS, type Lang } from '../data/site';
+
+interface Props { lang: Lang; }
+const { lang } = Astro.props;
+const t = copy[lang];
+const featured = projects[lang].filter((p) => p.featured);
+const other = projects[lang].filter((p) => !p.featured);
+const cvHref = lang === 'es' ? '/cv/CV_Cebrian_Iriarte_GameDev_ES.pdf' : '/cv/CV_Cebrian_Iriarte_GameDev_EN.pdf';
+const cvAltHref = lang === 'es' ? '/cv/CV_Cebrian_Iriarte_GameDev_EN.pdf' : '/cv/CV_Cebrian_Iriarte_GameDev_ES.pdf';
+const blogBase = lang === 'es' ? '/es/blog/' : '/blog/';
+const posts = (await getCollection('blog', ({ data }) => data.lang === lang && !data.draft))
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
+  .slice(0, 2);
+const fmtDate = (d: Date) =>
+  new Intl.DateTimeFormat(lang === 'es' ? 'es-VE' : 'en-US', { year: 'numeric', month: 'short', day: 'numeric', timeZone: 'UTC' }).format(d);
+const slugOf = (id: string) => id.split('/').slice(1).join('/');
+const readTime = (body: string | undefined) => Math.max(1, Math.round((body ?? '').split(/\s+/).length / 200));
+---
+
+<section class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <span class="status-pill"><span class="status-dot"></span>{t.hero.badge}</span>
+      <div class="mono" style="margin-top:22px;">{t.hero.eyebrow}</div>
+      <h1>{t.hero.title}</h1>
+      <p class="hero-lead">{t.hero.lead}</p>
+      <div class="actions">
+        <a class="btn btn-primary" href="#work">{t.hero.workCta} ↓</a>
+        <a class="btn" href={cvHref} target="_blank" rel="noopener">{t.hero.cvCta}</a>
+        <a class="btn btn-ghost" href={`mailto:${LINKS.email}`}>{t.hero.contactCta}</a>
+      </div>
+    </div>
+    <aside class="hero-side" aria-label="Profile summary">
+      <div class="terminal-top"><span></span><span></span><span></span></div>
+      <div class="line"><span class="k">name</span><span class="v">Cebrián Iriarte</span></div>
+      <div class="line"><span class="k">role</span><span class="v lime">{lang === 'es' ? 'game dev · tools' : 'game dev · tools'}</span></div>
+      <div class="line"><span class="k">stack</span><span class="v cyan">Godot 4 · GDScript · C++17</span></div>
+      <div class="line"><span class="k">focus</span><span class="v">GDExtension · tooling · gameplay</span></div>
+      <div class="line"><span class="k">remote</span><span class="v">Maracaibo, VE → worldwide</span></div>
+      <div class="line"><span class="k">hours</span><span class="v">10–15 h / week</span></div>
+      <div class="line"><span class="k">status</span><span class="v lime">open · freelance / contract</span></div>
+      <div style="height:12px"></div>
+      <div class="line"><span class="k">now</span><span class="v">{t.hero.currently}</span></div>
+    </aside>
+  </div>
+</section>
+
+<section id="work" class="divider">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="mono">{t.work.eyebrow}</div>
+      <h2>{t.work.title}</h2>
+      <p>{t.work.lead}</p>
+    </div>
+
+    <div class="projects">
+      {featured.map((p) => (
+        <article class="project" style={`--accent:${p.accent};`}>
+          <div class="project-cover">
+            <span class="mark">{p.mark}</span>
+            <span class="cover-label">{p.kicker}</span>
+          </div>
+          <div class="project-body">
+            <div class="project-meta">
+              <span class="project-kicker">{t.work.featured} · {p.kicker}</span>
+              <span class="project-period">{p.period}</span>
+            </div>
+            <h3>{p.title}</h3>
+            <p>{p.summary}</p>
+            <p class="role"><strong>{lang === 'es' ? 'Rol' : 'Role'}:</strong> {p.role}</p>
+            <ul>
+              {p.bullets.map((b) => <li>{b}</li>)}
+            </ul>
+            <div class="chips">
+              {p.stack.map((s) => <span class="chip">{s}</span>)}
+            </div>
+            <div class="project-foot">
+              {p.link && <a class="link-btn primary" href={p.link} target="_blank" rel="noopener">{t.work.links.repo} ↗</a>}
+              {p.demo && <a class="link-btn primary" href={p.demo} target="_blank" rel="noopener">{t.work.links.demo} ↗</a>}
+              {p.status && <span class="tag-status">{p.status}</span>}
+            </div>
+          </div>
+        </article>
+      ))}
+    </div>
+
+    <div class="section-head" style="margin-top:64px; margin-bottom:26px;">
+      <h2 style="font-size:clamp(1.6rem,3vw,2.1rem);">{t.work.moreTitle}</h2>
+      <p>{t.work.moreLead}</p>
+    </div>
+
+    <div class="projects">
+      {other.map((p) => (
+        <article class="project" style={`--accent:${p.accent};`}>
+          <div class="project-cover">
+            <span class="mark">{p.mark}</span>
+            <span class="cover-label">{p.kicker}</span>
+          </div>
+          <div class="project-body">
+            <div class="project-meta">
+              <span class="project-kicker">{p.kicker}</span>
+              <span class="project-period">{p.period}</span>
+            </div>
+            <h3>{p.title}</h3>
+            <p>{p.summary}</p>
+            <p class="role"><strong>{lang === 'es' ? 'Rol' : 'Role'}:</strong> {p.role}</p>
+            <div class="chips">
+              {p.stack.map((s) => <span class="chip">{s}</span>)}
+            </div>
+            <div class="project-foot">
+              {p.link && <a class="link-btn primary" href={p.link} target="_blank" rel="noopener">{t.work.links.repo} ↗</a>}
+              {p.status && <span class="tag-status">{p.status}</span>}
+            </div>
+          </div>
+        </article>
+      ))}
+    </div>
+
+    <div class="extra-grid" style="margin-top:22px;">
+      {t.extraProjects.map((p: any) => (
+        <div class="extra-card">
+          <h4>{p.title}</h4>
+          <p>{p.desc}</p>
+          <div class="chips"><span class="chip">{p.stack}</span></div>
+          <div class="extra-links">
+            {p.link && <a href={p.link} target="_blank" rel="noopener">{t.work.links.repo} ↗</a>}
+            {p.demo && <a href={p.demo} target="_blank" rel="noopener">{t.work.links.demo} ↗</a>}
+          </div>
+        </div>
+      ))}
+    </div>
+  </div>
+</section>
+
+<section id="stack" class="divider">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="mono">{t.stackSection.eyebrow}</div>
+      <h2>{t.stackSection.title}</h2>
+    </div>
+    <div class="stack-grid">
+      {t.stackSection.groups.map((g: any) => (
+        <div class="stack-card">
+          <h3>{g.name}</h3>
+          <div class="chips">
+            {g.items.map((item: string) => <span class="chip">{item}</span>)}
+          </div>
+        </div>
+      ))}
+    </div>
+  </div>
+</section>
+
+<section id="about" class="divider">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="mono">{t.about.eyebrow}</div>
+      <h2>{t.about.title}</h2>
+    </div>
+    <div class="about-grid">
+      <div class="about-copy">
+        <p>{t.about.p1}</p>
+        <p>{t.about.p2}</p>
+        <p>{t.about.p3}</p>
+      </div>
+      <div class="facts">
+        {t.about.facts.map((f: any) => (
+          <div class="fact">
+            <div class="label">{f.label}</div>
+            <div class="value">{f.value}</div>
+          </div>
+        ))}
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="writing" class="divider">
+  <div class="wrap">
+    <div class="section-head" style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:flex-end; gap:18px; max-width:none;">
+      <div style="max-width:620px;">
+        <div class="mono">{t.blog.eyebrow}</div>
+        <h2>{t.blog.title}</h2>
+        <p>{t.blog.lead}</p>
+      </div>
+      <a class="link-btn" href={blogBase}>{t.nav.blog} →</a>
+    </div>
+    <div class="blog-grid">
+      {posts.map((post) => (
+        <a class="post-card" href={`${blogBase}${slugOf(post.id)}/`}>
+          <div class="post-meta">
+            <span>{fmtDate(post.data.date)}</span>
+            <span>{readTime(post.body)} {t.blog.minRead}</span>
+          </div>
+          <h3>{post.data.title}</h3>
+          <p>{post.data.description}</p>
+          <div class="post-tags">
+            {post.data.tags.map((tag) => <span class="chip">#{tag}</span>)}
+          </div>
+          <span class="read-more">{t.blog.readMore} →</span>
+        </a>
+      ))}
+    </div>
+  </div>
+</section>
+
+<section id="contact" class="divider">
+  <div class="wrap">
+    <div class="contact-panel">
+      <div class="mono">{t.contact.eyebrow}</div>
+      <h2>{t.contact.title}</h2>
+      <p>{t.contact.lead}</p>
+      <div class="actions">
+        <a class="btn btn-primary" href={`mailto:${LINKS.email}`}>{t.contact.email} ↗</a>
+        <a class="btn" href={cvHref} target="_blank" rel="noopener">{t.contact.cv}</a>
+        <a class="btn btn-ghost" href={cvAltHref} target="_blank" rel="noopener">{t.contact.cvEs}</a>
+        <a class="btn btn-ghost" href={LINKS.linkedin} target="_blank" rel="noopener">{t.contact.linkedin} ↗</a>
+        <a class="btn btn-ghost" href={LINKS.github} target="_blank" rel="noopener">{t.contact.github} ↗</a>
+      </div>
+    </div>
+  </div>
+</section>

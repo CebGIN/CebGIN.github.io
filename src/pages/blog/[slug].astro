@@ -1,0 +1,43 @@
+---
+import { getCollection, render } from 'astro:content';
+import Layout from '../../layouts/Layout.astro';
+import { copy } from '../../data/site';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('blog', ({ data }) => data.lang === 'en' && !data.draft);
+  return posts.map((entry) => ({
+    params: { slug: entry.id.split('/').slice(1).join('/') },
+    props: { entry },
+  }));
+}
+
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+const t = copy.en.blog;
+const fmt = (d: Date) =>
+  new Intl.DateTimeFormat('en-US', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' }).format(d);
+const readTime = Math.max(1, Math.round((entry.body ?? '').split(/\s+/).length / 200));
+---
+<Layout lang="en" title={`${entry.data.title} — Cebrián Iriarte`} description={entry.data.description} altPath="/es/blog/">
+  <article class="post-wrap">
+    <div class="wrap post-narrow">
+      <a class="mono back-link" href="/blog/">← {t.back}</a>
+      <div class="post-meta" style="margin-top:22px;">
+        <span>{fmt(entry.data.date)}</span>
+        <span>{readTime} {t.minRead}</span>
+      </div>
+      <h1>{entry.data.title}</h1>
+      <p class="post-lead">{entry.data.description}</p>
+      <div class="post-tags" style="margin-bottom:30px;">
+        {entry.data.tags.map((tag) => <span class="chip">#{tag}</span>)}
+      </div>
+      <div class="prose">
+        <Content />
+      </div>
+      <div class="post-footer">
+        <a class="mono back-link" href="/blog/">← {t.back}</a>
+        <a class="mono back-link" href="/">{t.backHome} →</a>
+      </div>
+    </div>
+  </article>
+</Layout>

@@ -1,0 +1,48 @@
+---
+import { getCollection } from 'astro:content';
+import Layout from '../../layouts/Layout.astro';
+import { copy } from '../../data/site';
+
+const t = copy.en.blog;
+const posts = (await getCollection('blog'))
+  .filter((p) => p.data.lang === 'en' && !p.data.draft)
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+
+const fmt = (d: Date) =>
+  new Intl.DateTimeFormat('en-US', { year: 'numeric', month: 'short', day: 'numeric', timeZone: 'UTC' }).format(d);
+const slugOf = (id: string) => id.split('/').slice(1).join('/');
+const readTime = (body: string | undefined) => Math.max(1, Math.round((body ?? '').split(/\s+/).length / 200));
+---
+<Layout
+  lang="en"
+  title="Process notes — Cebrián Iriarte"
+  description="Notes on how the projects were built: decisions, dead ends and lessons."
+  altPath="/es/blog/"
+>
+  <section class="blog-home">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="mono">{t.eyebrow}</div>
+        <h2>{t.title}</h2>
+        <p>{t.lead}</p>
+      </div>
+      {posts.length === 0 && <p class="mono">{t.empty}</p>}
+      <div class="blog-grid">
+        {posts.map((post) => (
+          <a class="post-card" href={`/blog/${slugOf(post.id)}/`}>
+            <div class="post-meta">
+              <span>{fmt(post.data.date)}</span>
+              <span>{readTime(post.body)} {t.minRead}</span>
+            </div>
+            <h3>{post.data.title}</h3>
+            <p>{post.data.description}</p>
+            <div class="post-tags">
+              {post.data.tags.map((tag) => <span class="chip">#{tag}</span>)}
+            </div>
+            <span class="read-more">{t.readMore} →</span>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+</Layout>
