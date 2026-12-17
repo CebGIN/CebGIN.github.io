@@ -1,0 +1,188 @@
+---
+import { getCollection } from 'astro:content';
+import Layout from '../../layouts/Layout.astro';
+import Emblem from '../../components/Emblem.astro';
+import { LINKS, linksCopy } from '../../data/site';
+
+const SITE = 'https://cebgin.github.io';
+const UTM = 'utm_source=instagram&utm_medium=bio&utm_campaign=links';
+const withUtm = (url: string) => `${url}${url.includes('?') ? '&' : '?'}${UTM}`;
+
+const portfolio = { es: withUtm(`${SITE}/es/`), en: withUtm(`${SITE}/`) };
+const blog = { es: withUtm(`${SITE}/es/blog/`), en: withUtm(`${SITE}/blog/`) };
+const cv = {
+  gameEs: withUtm(`${SITE}/cv/CV_Cebrian_Iriarte_GameDev_ES.pdf`),
+  gameEn: withUtm(`${SITE}/cv/CV_Cebrian_Iriarte_GameDev_EN.pdf`),
+  webEs: withUtm(`${SITE}/cv/CV_Cebrian_Iriarte_WebAutomation_ES.pdf`),
+  webEn: withUtm(`${SITE}/cv/CV_Cebrian_Iriarte_WebAutomation_EN.pdf`),
+};
+const github = withUtm(LINKS.github);
+const linkedin = withUtm(LINKS.linkedin);
+const email = `mailto:${LINKS.email}`;
+
+const published = (await getCollection('blog', ({ data }) => !data.draft)).sort(
+  (a, b) => b.data.date.valueOf() - a.data.date.valueOf()
+);
+const slugOf = (id: string) => id.split('/').slice(1).join('/');
+const latestHref = (entry: (typeof published)[number]) =>
+  withUtm(`${SITE}${entry.data.lang === 'es' ? '/es/blog/' : '/blog/'}${slugOf(entry.id)}/`);
+
+const makePanel = (lang: 'es' | 'en', latest: (typeof published)[number] | undefined) => {
+  const c = linksCopy[lang];
+  let n = 0;
+  const next = () => String(++n).padStart(2, '0');
+  const rows = [
+    {
+      href: portfolio[lang],
+      title: c.links.portfolio,
+      sub: c.links.portfolioSub,
+      featured: true,
+      newTab: false,
+    },
+    {
+      href: blog[lang],
+      title: c.links.blog,
+      sub: c.links.blogSub,
+      featured: false,
+      newTab: false,
+    },
+    ...(latest
+      ? [
+          {
+            href: latestHref(latest),
+            title: c.links.latest,
+            sub: latest.data.title,
+            featured: false,
+            newTab: false,
+          },
+        ]
+      : []),
+    {
+      href: lang === 'es' ? cv.gameEs : cv.gameEn,
+      title: c.links.cv,
+      sub: c.links.cvSub,
+      featured: false,
+      newTab: true,
+    },
+    {
+      href: github,
+      title: c.links.github,
+      sub: c.links.githubSub,
+      featured: false,
+      newTab: true,
+    },
+    {
+      href: linkedin,
+      title: c.links.linkedin,
+      sub: c.links.linkedinSub,
+      featured: false,
+      newTab: true,
+    },
+    {
+      href: email,
+      title: c.links.email,
+      sub: c.links.emailSub,
+      featured: false,
+      newTab: false,
+    },
+  ].map((row) => ({ ...row, index: next() }));
+  return { lang, c, rows, latest: latest ?? null };
+};
+
+const panels = [makePanel('es', published.find((p) => p.data.lang === 'es')), makePanel('en', published.find((p) => p.data.lang === 'en'))];
+const cvAll = [
+  { label: linksCopy.es.links.cvGameEs, href: cv.gameEs },
+  { label: linksCopy.es.links.cvGameEn, href: cv.gameEn },
+  { label: linksCopy.es.links.cvWebEs, href: cv.webEs },
+  { label: linksCopy.es.links.cvWebEn, href: cv.webEn },
+];
+---
+
+<Layout
+  lang="es"
+  title={linksCopy.es.pageTitle}
+  description={linksCopy.es.pageDescription}
+  altPath="/links/"
+  bare
+  noAlternates
+>
+  <div class="links-page">
+    <div class="links-shell">
+      <div class="links-topbar">
+        <span class="pixel-tag">LINKS // BIO</span>
+        <div class="links-lang" role="group" aria-label="Language / Idioma">
+          <button type="button" data-set-lang="es" aria-pressed="true">ES</button>
+          <button type="button" data-set-lang="en" aria-pressed="false">EN</button>
+        </div>
+      </div>
+
+      <div class="links-card">
+        {panels.map(({ lang, c, rows, latest }) => (
+          <div class="lang-panel" data-lang-panel={lang} lang={lang} hidden={lang !== 'es'}>
+            <div class="links-profile">
+              <span class="links-emblem" aria-hidden="true"><Emblem /></span>
+              <h1 class="links-name">Cebrián Iriarte</h1>
+              <p class="links-role">{c.role}</p>
+              <span class="links-status"><i aria-hidden="true"></i>{c.status}</span>
+              <p class="links-meta">{c.meta}</p>
+            </div>
+
+            <div class="link-list">
+              {rows.map((row) => (
+                <a
+                  class:list={['link-row', { featured: row.featured }]}
+                  href={row.href}
+                  target={row.newTab ? '_blank' : undefined}
+                  rel={row.newTab ? 'noopener' : undefined}
+                >
+                  <span class="link-index" aria-hidden="true">{row.index}</span>
+                  <span class="link-text">
+                    <span class="link-title">{row.title}</span>
+                    <span class="link-sub">{row.sub}</span>
+                  </span>
+                  <span class="link-arrow" aria-hidden="true">→</span>
+                </a>
+              ))}
+            </div>
+
+            <div class="links-cv-extra">
+              <span class="mono">{c.links.cvExtra}</span>
+              {cvAll.map((item) => (
+                <a class="cv-chip" href={item.href} target="_blank" rel="noopener">{item.label}</a>
+              ))}
+            </div>
+
+            <div class="links-footer">
+              <span>{c.footer}</span>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  </div>
+</Layout>
+
+<script>
+  const root = document.documentElement;
+  const buttons = document.querySelectorAll<HTMLButtonElement>('[data-set-lang]');
+  const panels = document.querySelectorAll<HTMLElement>('[data-lang-panel]');
+  const titles: Record<string, string> = {
+    es: 'Cebrián Iriarte — Enlaces',
+    en: 'Cebrián Iriarte — Links',
+  };
+  const setLang = (lang: string) => {
+    panels.forEach((panel) => {
+      panel.hidden = panel.dataset.langPanel !== lang;
+    });
+    buttons.forEach((button) => {
+      button.setAttribute('aria-pressed', String(button.dataset.setLang === lang));
+    });
+    root.lang = lang;
+    if (titles[lang]) document.title = titles[lang];
+  };
+  buttons.forEach((button) => {
+    button.addEventListener('click', () => setLang(button.dataset.setLang || 'es'));
+  });
+  const queryLang = new URLSearchParams(window.location.search).get('lang');
+  if (queryLang === 'en' || queryLang === 'es') setLang(queryLang);
+</script>

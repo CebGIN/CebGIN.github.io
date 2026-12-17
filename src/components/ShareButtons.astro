@@ -1,0 +1,57 @@
+---
+import { copy, type Lang } from '../data/site';
+
+interface Props {
+  title: string;
+  slug: string;
+  lang: Lang;
+}
+const { title, slug, lang } = Astro.props;
+const t = copy[lang].blog;
+
+const SITE = 'https://cebgin.github.io';
+const canonical = new URL(Astro.url.pathname, SITE).toString();
+
+const buildShareUrl = (network: string) => {
+  const url = new URL(canonical);
+  url.searchParams.set('utm_source', network);
+  url.searchParams.set('utm_medium', 'social');
+  url.searchParams.set('utm_campaign', slug);
+  return url.toString();
+};
+
+const target = (base: string, params: Record<string, string>) => {
+  const url = new URL(base);
+  Object.entries(params).forEach(([k, v]) => url.searchParams.set(k, v));
+  return url.toString();
+};
+
+const shared: Array<{ key: 'linkedin' | 'x' | 'bluesky' | 'mastodon'; href: string }> = [
+  {
+    key: 'linkedin',
+    href: target('https://www.linkedin.com/sharing/share-offsite/', { url: buildShareUrl('linkedin') }),
+  },
+  {
+    key: 'x',
+    href: target('https://twitter.com/intent/tweet', { url: buildShareUrl('x'), text: title }),
+  },
+  {
+    key: 'bluesky',
+    href: target('https://bsky.app/intent/compose', { text: `${title} ${buildShareUrl('bluesky')}` }),
+  },
+  {
+    key: 'mastodon',
+    href: target('https://mastodon.social/share', { text: `${title} ${buildShareUrl('mastodon')}` }),
+  },
+];
+---
+<aside class="share-block" aria-label={t.shareTitle}>
+  <span class="share-label">{t.shareTitle}</span>
+  <div class="share-list">
+    {shared.map((s) => (
+      <a class="share-link" href={s.href} target="_blank" rel="noopener noreferrer">
+        {t.share[s.key]} <span aria-hidden="true">↗</span>
+      </a>
+    ))}
+  </div>
+</aside>

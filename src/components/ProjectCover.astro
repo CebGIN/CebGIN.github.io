@@ -1,0 +1,374 @@
+---
+interface Props {
+  id: string;
+  accent?: string;
+}
+const { id, accent = 'var(--accent)' } = Astro.props;
+const A = 'var(--accent)';
+const P = '#f2f0e8';
+
+// --- needle: node graph ---
+const needleNodes: Array<[number, number]> = [
+  [44, 58], [110, 36], [96, 118], [172, 76], [158, 156],
+  [242, 44], [250, 124], [318, 70], [306, 164], [58, 174],
+];
+const needleEdges: Array<[number, number]> = [
+  [0, 1], [1, 2], [1, 3], [2, 3], [3, 4], [3, 5], [3, 6],
+  [5, 6], [5, 7], [6, 7], [6, 8], [4, 8], [2, 9], [7, 8],
+];
+const needleHot = [3, 6, 7];
+
+// --- guayaba: pixel seeds ---
+const guavaSeeds = [
+  [280, 96], [296, 104], [312, 96],
+  [274, 116], [292, 120], [310, 116],
+  [282, 136], [300, 138], [316, 130],
+];
+
+// --- planyourcolors: palette swatches + pixel heart ---
+const swatches = [
+  { fill: A, o: 0.95 }, { fill: '#4f8cff', o: 0.95 }, { fill: '#22d3ee', o: 0.95 }, { fill: '#a78bfa', o: 0.95 }, { fill: P, o: 0.92 },
+  { fill: A, o: 0.55 }, { fill: '#4f8cff', o: 0.45 }, { fill: '#22d3ee', o: 0.5 }, { fill: '#a78bfa', o: 0.5 }, { fill: P, o: 0.35 },
+];
+const heart = [
+  '........',
+  '.##..##.',
+  '########',
+  '########',
+  '########',
+  '.######.',
+  '..####..',
+  '...##...',
+];
+const heartColors = [A, '#4f8cff', A, '#22d3ee', A, '#a78bfa', '#4f8cff', A];
+const heartCells: Array<{ x: number; y: number; fill: string }> = [];
+heart.forEach((row, ry) => {
+  [...row].forEach((ch, rx) => {
+    if (ch === '#') heartCells.push({ x: 222 + rx * 12, y: 78 + ry * 12, fill: heartColors[ry] });
+  });
+});
+
+// --- esp2godot: chip pins ---
+const pins = [0, 1, 2, 3, 4];
+
+// --- 31games: 31 tiles in a 7x5 grid ---
+const tiles = Array.from({ length: 35 }, (_, i) => ({
+  x: 34 + (i % 7) * 28,
+  y: 30 + Math.floor(i / 7) * 26,
+  active: i < 31,
+  hot: [4, 11, 18, 25, 30].includes(i),
+  sprite: [9, 16, 23, 29].includes(i),
+}));
+
+// --- edd: tree + linked list ---
+const treeNodes: Array<[number, number]> = [
+  [180, 40], [120, 88], [240, 88], [84, 138], [152, 138], [212, 138], [282, 138],
+];
+const treeEdges: Array<[number, number, boolean]> = [
+  [0, 1, false], [0, 2, true], [1, 3, false], [1, 4, false], [2, 5, true], [2, 6, false],
+];
+const listIndexes = [0, 1, 2, 3, 4];
+---
+
+<svg class="cover-svg" viewBox="0 0 360 220" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  {id === 'resonancia' && (
+    <g fill="none">
+      <circle cx="252" cy="84" r="58" fill={A} opacity=".16" />
+      <circle cx="252" cy="84" r="58" stroke={A} stroke-width="1.5" />
+      <circle cx="252" cy="84" r="82" stroke={A} stroke-dasharray="2 7" opacity=".6" />
+      <ellipse cx="252" cy="84" rx="122" ry="26" stroke={P} stroke-opacity=".38" transform="rotate(-16 252 84)" />
+      <circle cx="352" cy="50" r="6" fill={P} />
+      <circle cx="148" cy="66" r="3" fill={A} />
+      <line x1="0" y1="172" x2="360" y2="172" stroke={P} stroke-opacity=".3" />
+      <path d="M18 172 L56 102 L94 172 Z" fill="#0a1528" stroke={A} stroke-width="1.5" />
+      <path d="M70 172 L104 124 L138 172 Z" fill={A} opacity=".2" stroke={A} />
+      <path d="M118 172 L150 138 L182 172 Z" fill="#0a1528" stroke={P} stroke-opacity=".4" />
+      <path d="M26 36 q10 -12 20 0 t20 0 t20 0 t20 0 t20 0 t20 0" stroke={A} stroke-width="2" />
+      <line x1="26" y1="48" x2="146" y2="48" stroke={P} stroke-opacity=".2" />
+      <path d="M300 172 L312 132 L324 172 M306 150 L318 150" stroke={P} stroke-opacity=".45" stroke-width="1.5" />
+      <circle cx="312" cy="128" r="3" fill={A} />
+      <path d="M206 34 l4 8 8 4 -8 4 -4 8 -4 -8 -8 -4 8 -4z" fill={P} opacity=".8" />
+    </g>
+  )}
+
+  {id === 'needle' && (
+    <g fill="none">
+      {needleEdges.map(([a, b]) => (
+        <line
+          x1={needleNodes[a][0]}
+          y1={needleNodes[a][1]}
+          x2={needleNodes[b][0]}
+          y2={needleNodes[b][1]}
+          stroke={P}
+          stroke-opacity=".22"
+        />
+      ))}
+      <path d="M8 204 C 86 184, 116 34, 248 40 S 328 156, 354 116" stroke={A} stroke-width="2.2" />
+      <circle cx="248" cy="40" r="7" stroke={A} stroke-width="1.5" />
+      {needleNodes.map(([x, y], i) => (
+        <circle
+          cx={x}
+          cy={y}
+          r={needleHot.includes(i) ? 5.5 : 4}
+          fill={needleHot.includes(i) ? A : '#081224'}
+          stroke={needleHot.includes(i) ? A : P}
+          stroke-opacity={needleHot.includes(i) ? 1 : 0.55}
+          stroke-width="1.4"
+        />
+      ))}
+      <rect x="196" y="178" width="148" height="28" fill="#081224" stroke={A} />
+      <text x="206" y="196" font-family="JetBrains Mono, monospace" font-size="9" fill={P} opacity=".85">tool_call({'{'} ... {'}'})</text>
+      <path d="M60 26 h20 M70 18 v16" stroke={P} stroke-opacity=".35" />
+      <circle cx="330" cy="32" r="12" stroke={P} stroke-opacity=".3" />
+      <circle cx="330" cy="32" r="4" fill={A} />
+    </g>
+  )}
+
+  {id === 'guayaba' && (
+    <g fill="none">
+      <rect x="20" y="22" width="214" height="176" fill="#081224" stroke={P} stroke-opacity=".35" />
+      <line x1="20" y1="44" x2="234" y2="44" stroke={P} stroke-opacity=".25" />
+      <circle cx="33" cy="33" r="3" fill={A} />
+      <circle cx="45" cy="33" r="3" fill={P} opacity=".4" />
+      <circle cx="57" cy="33" r="3" fill={P} opacity=".4" />
+      {/* sidebar */}
+      <rect x="30" y="54" width="56" height="102" stroke={A} />
+      <rect x="35" y="60" width="46" height="14" fill={A} opacity=".35" />
+      {[82, 94, 106, 118, 130, 142].map((y) => (
+        <line x1="36" y1={y} x2={y === 82 ? 72 : 72 - (y % 3) * 8} y2={y} stroke={P} stroke-opacity=".35" stroke-width="3" />
+      ))}
+      {/* panes */}
+      <rect x="94" y="54" width="128" height="44" stroke={P} stroke-opacity=".3" />
+      <line x1="102" y1="66" x2="176" y2="66" stroke={P} stroke-opacity=".4" stroke-width="3" />
+      <line x1="102" y1="78" x2="152" y2="78" stroke={P} stroke-opacity=".22" stroke-width="3" />
+      <rect x="102" y="84" width="34" height="8" fill={A} opacity=".7" />
+      <rect x="118" y="108" width="104" height="48" fill="#0a1528" stroke={A} />
+      <line x1="118" y1="118" x2="222" y2="118" stroke={A} stroke-opacity=".5" />
+      <line x1="128" y1="130" x2="190" y2="130" stroke={P} stroke-opacity=".4" stroke-width="3" />
+      <line x1="128" y1="142" x2="166" y2="142" stroke={P} stroke-opacity=".25" stroke-width="3" />
+      <rect x="172" y="138" width="6" height="8" fill={A} />
+      <rect x="30" y="164" width="192" height="22" stroke={P} stroke-opacity=".15" />
+      <text x="38" y="179" font-family="JetBrains Mono, monospace" font-size="8" fill={A}>[OK] ready</text>
+      {/* pixel guava */}
+      <circle cx="292" cy="112" r="50" fill={A} opacity=".14" stroke={A} stroke-width="1.5" />
+      <circle cx="292" cy="112" r="36" stroke={A} stroke-dasharray="2 5" opacity=".45" />
+      {guavaSeeds.map(([x, y]) => <rect x={x} y={y} width="6" height="6" fill={A} />)}
+      <rect x="286" y="54" width="16" height="7" fill={A} />
+      <rect x="298" y="46" width="12" height="7" fill={P} opacity=".55" />
+    </g>
+  )}
+
+  {id === 'planyourcolors' && (
+    <g fill="none">
+      {swatches.map((s, i) => (
+        <rect
+          x={28 + (i % 5) * 38}
+          y={24 + Math.floor(i / 5) * 30}
+          width="30"
+          height="24"
+          fill={s.fill}
+          opacity={s.o}
+          stroke={P}
+          stroke-opacity=".2"
+        />
+      ))}
+      {/* colour circles */}
+      <circle cx="82" cy="160" r="34" fill="#4f8cff" opacity=".55" />
+      <circle cx="116" cy="160" r="34" fill="#22d3ee" opacity=".5" />
+      <circle cx="99" cy="130" r="34" fill={A} opacity=".6" />
+      <circle cx="99" cy="148" r="58" stroke={P} stroke-opacity=".3" stroke-dasharray="3 6" />
+      <path d="M99 90 v-18 M99 224 v-10 M41 148 h-17 M157 148 h17" stroke={P} stroke-opacity=".4" />
+      {/* pixel canvas */}
+      <rect x="204" y="62" width="128" height="132" fill="#081224" stroke={P} stroke-opacity=".35" />
+      {heartCells.map((c) => <rect x={c.x} y={c.y} width="11" height="11" fill={c.fill} />)}
+      <rect x="220" y="76" width="100" height="100" stroke={P} stroke-opacity=".14" stroke-dasharray="2 4" />
+      <text x="204" y="208" font-family="JetBrains Mono, monospace" font-size="8" fill={P} opacity=".5">PALETTE / PIXEL TEST</text>
+    </g>
+  )}
+
+  {id === 'esp2godot' && (
+    <g fill="none">
+      {/* ESP32 chip */}
+      <rect x="36" y="80" width="62" height="62" fill={A} opacity=".14" stroke={A} stroke-width="1.5" />
+      <rect x="52" y="96" width="30" height="30" stroke={P} stroke-opacity=".45" />
+      {pins.map((i) => (
+        <g key={i} stroke={P} stroke-opacity=".45">
+          <line x1={44 + i * 11} y1="80" x2={44 + i * 11} y2="68" />
+          <line x1={44 + i * 11} y1="142" x2={44 + i * 11} y2="154" />
+          <line x1="36" y1={88 + i * 11} x2="26" y2={88 + i * 11} />
+          <line x1="98" y1={88 + i * 11} x2="108" y2={88 + i * 11} />
+        </g>
+      ))}
+      <text x="67" y="176" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9" fill={P} opacity=".6">ESP32</text>
+      {/* wifi waves */}
+      <path d="M132 96 A 22 22 0 0 1 132 126" stroke={A} stroke-width="2" />
+      <path d="M142 86 A 34 34 0 0 1 142 136" stroke={A} stroke-width="2" opacity=".7" />
+      <path d="M152 76 A 48 48 0 0 1 152 146" stroke={A} stroke-width="2" opacity=".4" />
+      <circle cx="118" cy="111" r="4" fill={A} />
+      {/* engine disc */}
+      <circle cx="302" cy="108" r="44" stroke={P} stroke-opacity=".35" />
+      <circle cx="302" cy="108" r="32" stroke={P} stroke-opacity=".15" stroke-dasharray="3 5" />
+      <path d="M302 78 L330 108 L302 138 L274 108 Z" fill={A} opacity=".18" stroke={A} stroke-width="1.5" />
+      <circle cx="302" cy="108" r="7" fill={A} />
+      <text x="302" y="172" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9" fill={P} opacity=".6">GODOT 4.8</text>
+      {/* heartbeat */}
+      <path d="M24 198 H120 v-12 h24 v12 h40 v-20 h20 v20 h30 v-8 h36" stroke={A} stroke-opacity=".65" stroke-width="1.5" />
+      <circle cx="330" cy="190" r="3" fill={P} />
+    </g>
+  )}
+
+  {id === 'arduinotui' && (
+    <g fill="none">
+      {[0, 1, 2, 3].map((i) => (
+        <g key={i}>
+          <rect x={24 + i * 56} y="20" width="52" height="24" fill={i === 0 ? A : 'none'} stroke={i === 0 ? A : P} stroke-opacity={i === 0 ? 1 : 0.3} />
+          <line x1={32 + i * 56} y1="32" x2={i === 0 ? 58 : 56 + i * 56} y2="32" stroke={i === 0 ? '#081224' : P} stroke-opacity={i === 0 ? 1 : 0.4} stroke-width="3" />
+        </g>
+      ))}
+      <rect x="24" y="56" width="196" height="140" fill="#081224" stroke={P} stroke-opacity=".3" />
+      <line x1="36" y1="72" x2="158" y2="72" stroke={P} stroke-opacity=".35" stroke-width="3" />
+      <line x1="36" y1="82" x2="122" y2="82" stroke={P} stroke-opacity=".2" stroke-width="3" />
+      <rect x="200" y="66" width="6" height="11" fill={A} />
+      <line x1="36" y1="146" x2="208" y2="146" stroke={P} stroke-opacity=".15" />
+      <path d="M36 132 h16 v-18 h16 v10 h16 v-26 h16 v34 h16 v-12 h16 v22 h16 v-30 h16 v18 h16" stroke={A} stroke-width="2" />
+      <text x="36" y="176" font-family="JetBrains Mono, monospace" font-size="8" fill={P} opacity=".5">115200 baud · COM3</text>
+      {/* board schematic */}
+      <rect x="238" y="62" width="96" height="116" rx="3" fill={A} opacity=".1" stroke={A} stroke-width="1.5" />
+      <rect x="256" y="52" width="26" height="10" stroke={A} />
+      <rect x="268" y="98" width="36" height="36" fill="#081224" stroke={P} stroke-opacity=".5" />
+      {[0, 1, 2, 3].map((i) => (
+        <g key={i} stroke={P} stroke-opacity=".4">
+          <line x1={274 + i * 8} y1="98" x2={274 + i * 8} y2="90" />
+          <line x1={274 + i * 8} y1="134" x2={274 + i * 8} y2="142" />
+        </g>
+      ))}
+      <path d="M304 116 H324 V84 H318" stroke={A} stroke-width="1.5" />
+      <circle cx="318" cy="80" r="4" fill={A} />
+      <path d="M248 150 h76 M248 160 h54" stroke={P} stroke-opacity=".25" stroke-width="3" />
+      <text x="286" y="194" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8" fill={P} opacity=".5">BOARD_01</text>
+    </g>
+  )}
+
+  {id === 'lazycat' && (
+    <g fill="none">
+      {/* pixel-ish cat face */}
+      <path d="M70 86 V56 L96 76 Z" fill={A} stroke={A} stroke-width="2" />
+      <path d="M182 86 V56 L156 76 Z" fill={A} stroke={A} stroke-width="2" />
+      <rect x="64" y="74" width="124" height="86" fill="#081224" stroke={A} stroke-width="2" />
+      <rect x="88" y="102" width="15" height="15" fill={P} />
+      <rect x="148" y="102" width="15" height="15" fill={P} />
+      <rect x="95" y="108" width="6" height="8" fill="#081224" />
+      <rect x="150" y="108" width="6" height="8" fill="#081224" />
+      <rect x="120" y="124" width="12" height="8" fill={A} />
+      <path d="M126 132 v7 m0 0 q-8 8 -16 0 m16 0 q8 8 16 0" stroke={P} stroke-opacity=".7" stroke-width="1.5" />
+      <path d="M42 120 h20 M40 132 h22 M188 120 h20 M186 132 h22" stroke={P} stroke-opacity=".5" />
+      <path d="M70 170 h112" stroke={A} stroke-opacity=".5" stroke-dasharray="4 4" />
+      {/* model stack */}
+      {[0, 1, 2, 3].map((i) => (
+        <g key={i}>
+          <rect x="230" y={40 + i * 24} width="100" height="16" fill={i === 2 ? A : 'none'} opacity={i === 2 ? 0.85 : 1} stroke={i === 2 ? A : P} stroke-opacity={i === 2 ? 1 : 0.35} />
+          <line x1="238" y1={48 + i * 24} x2={i === 2 ? 300 : 286 - i * 12} y2={48 + i * 24} stroke={i === 2 ? '#081224' : P} stroke-opacity={i === 2 ? 1 : 0.35} stroke-width="3" />
+        </g>
+      ))}
+      <text x="330" y="34" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="8" fill={P} opacity=".5">GGUF</text>
+      {/* CLI */}
+      <rect x="230" y="146" width="100" height="26" fill="#081224" stroke={P} stroke-opacity=".35" />
+      <text x="238" y="163" font-family="JetBrains Mono, monospace" font-size="9" fill={A}>$ chat</text>
+      <rect x="282" y="153" width="6" height="12" fill={A} />
+      <path d="M280 188 v14 m-6 -6 l6 6 l6 -6" stroke={A} stroke-width="1.5" />
+      <path d="M30 200 h70 M30 190 h44" stroke={P} stroke-opacity=".22" stroke-width="3" />
+    </g>
+  )}
+
+  {id === 'pupitre' && (
+    <g fill="none">
+      {/* perspective corridor */}
+      <polygon points="0,92 360,92 360,220 0,220" fill={A} opacity=".05" />
+      <line x1="0" y1="92" x2="360" y2="92" stroke={P} stroke-opacity=".3" />
+      {[-60, 30, 110, 180, 250, 330, 420].map((x) => (
+        <line x1="180" y1="92" x2={x} y2="220" stroke={P} stroke-opacity=".16" />
+      ))}
+      {[112, 138, 170, 208].map((y, i) => (
+        <line key={y} x1={180 - 40 * (i + 1)} y1={y} x2={180 + 40 * (i + 1)} y2={y} stroke={P} stroke-opacity=".14" />
+      ))}
+      {/* posts + elastic rope */}
+      <line x1="40" y1="122" x2="40" y2="190" stroke={P} stroke-opacity=".4" stroke-width="2" />
+      <line x1="316" y1="46" x2="316" y2="186" stroke={P} stroke-opacity=".4" stroke-width="2" />
+      <path d="M40 128 C 110 44, 214 26, 312 64" stroke={A} stroke-width="3" />
+      <path d="M40 136 C 100 84, 130 110, 156 120" stroke={A} stroke-width="1.5" stroke-dasharray="4 5" opacity=".6" />
+      <circle cx="40" cy="128" r="6" fill={A} />
+      <circle cx="316" cy="60" r="6" fill="#081224" stroke={A} stroke-width="2" />
+      {/* kickable crate */}
+      <rect x="272" y="140" width="46" height="46" fill="#081224" stroke={P} stroke-opacity=".55" stroke-width="1.5" />
+      <path d="M272 140 L288 128 H334 L318 140 M334 128 V174 L318 186" stroke={P} stroke-opacity=".3" />
+      <path d="M250 160 h-22 m7 -5 l-7 5 l7 5" stroke={A} stroke-width="1.5" />
+      {/* crosshair */}
+      <circle cx="180" cy="92" r="16" stroke={A} stroke-width="1.5" />
+      <path d="M180 66 v14 M180 104 v14 M154 92 h14 M192 92 h14" stroke={A} stroke-width="1.5" />
+      <circle cx="180" cy="92" r="2" fill={A} />
+    </g>
+  )}
+
+  {id === '31games' && (
+    <g fill="none">
+      {tiles.map((tile, i) => (
+        <g key={i}>
+          <rect
+            x={tile.x}
+            y={tile.y}
+            width="22"
+            height="20"
+            fill={tile.active ? A : 'none'}
+            opacity={tile.active ? (tile.hot ? 0.85 : 0.1 + ((i * 3) % 4) * 0.07) : 1}
+            stroke={tile.active ? (tile.hot ? A : P) : P}
+            stroke-opacity={tile.active ? (tile.hot ? 1 : 0.3) : 0.12}
+          />
+          {tile.sprite && (
+            <g fill={P}>
+              <rect x={tile.x + 6} y={tile.y + 6} width="4" height="4" />
+              <rect x={tile.x + 12} y={tile.y + 6} width="4" height="4" />
+              <rect x={tile.x + 7} y={tile.y + 11} width="8" height="3" />
+            </g>
+          )}
+          {tile.hot && <rect x={tile.x + 8} y={tile.y + 7} width="6" height="6" fill="#081224" />}
+        </g>
+      ))}
+      <text x="316" y="124" text-anchor="middle" font-family="Silkscreen, JetBrains Mono, monospace" font-size="54" fill={A}>31</text>
+      <text x="316" y="150" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8" fill={P} opacity=".55">1 GAME / DAY</text>
+      <path d="M272 172 h96 M286 182 h68" stroke={P} stroke-opacity=".22" stroke-width="3" />
+    </g>
+  )}
+
+  {id === 'edd' && (
+    <g fill="none">
+      {treeEdges.map(([a, b, hot]) => (
+        <line
+          x1={treeNodes[a][0]}
+          y1={treeNodes[a][1]}
+          x2={treeNodes[b][0]}
+          y2={treeNodes[b][1]}
+          stroke={hot ? A : P}
+          stroke-opacity={hot ? 0.95 : 0.3}
+          stroke-width={hot ? 1.8 : 1}
+        />
+      ))}
+      {treeNodes.map(([x, y], i) => (
+        <g key={i}>
+          <circle cx={x} cy={y} r="12" fill="#081224" stroke={i === 0 || i === 2 || i === 5 ? A : P} stroke-opacity={i === 0 || i === 2 || i === 5 ? 1 : 0.45} stroke-width="1.5" />
+          <rect x={x - 3.5} y={y - 3.5} width="7" height="7" fill={i === 0 || i === 2 || i === 5 ? A : P} opacity={i === 0 || i === 2 || i === 5 ? 1 : 0.5} />
+        </g>
+      ))}
+      <line x1="20" y1="164" x2="340" y2="164" stroke={P} stroke-opacity=".18" stroke-dasharray="3 5" />
+      {listIndexes.map((i) => (
+        <g key={i}>
+          <rect x={24 + i * 58} y="178" width="44" height="26" fill="#081224" stroke={A} stroke-width="1.5" />
+          <rect x={32 + i * 58} y="186" width="14" height="4" fill={P} opacity=".5" />
+          <rect x={50 + i * 58} y="185" width="6" height="6" fill={A} />
+          {i < 4 && <path d={`M${68 + i * 58} 191 h14 m-5 -4 l5 4 l-5 4`} stroke={A} stroke-width="1.4" />}
+        </g>
+      ))}
+      <path d="M314 191 h16" stroke={A} stroke-width="1.4" />
+      <text x="334" y="194" font-family="JetBrains Mono, monospace" font-size="8" fill={P} opacity=".55">NULL</text>
+    </g>
+  )}
+</svg>

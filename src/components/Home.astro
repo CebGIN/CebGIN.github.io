@@ -1,15 +1,23 @@
 ---
 import { getCollection } from 'astro:content';
 import { copy, projects, LINKS, type Lang } from '../data/site';
+import Emblem from './Emblem.astro';
+import ProjectCard from './ProjectCard.astro';
 
-interface Props { lang: Lang; }
+interface Props {
+  lang: Lang;
+}
 const { lang } = Astro.props;
 const t = copy[lang];
-const featured = projects[lang].filter((p) => p.featured);
-const other = projects[lang].filter((p) => !p.featured);
+const all = projects[lang];
+const featured = all.filter((p) => p.featured);
+const other = all.filter((p) => !p.featured);
+const indexOf = (id: string) => all.findIndex((p) => p.id === id);
 const cvHref = lang === 'es' ? '/cv/CV_Cebrian_Iriarte_GameDev_ES.pdf' : '/cv/CV_Cebrian_Iriarte_GameDev_EN.pdf';
 const cvAltHref = lang === 'es' ? '/cv/CV_Cebrian_Iriarte_GameDev_EN.pdf' : '/cv/CV_Cebrian_Iriarte_GameDev_ES.pdf';
 const blogBase = lang === 'es' ? '/es/blog/' : '/blog/';
+const blogAlt = lang === 'es' ? '/blog/' : '/es/blog/';
+const home = lang === 'es' ? '/es/' : '/';
 const posts = (await getCollection('blog', ({ data }) => data.lang === lang && !data.draft))
   .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
   .slice(0, 2);
@@ -17,209 +25,246 @@ const fmtDate = (d: Date) =>
   new Intl.DateTimeFormat(lang === 'es' ? 'es-VE' : 'en-US', { year: 'numeric', month: 'short', day: 'numeric', timeZone: 'UTC' }).format(d);
 const slugOf = (id: string) => id.split('/').slice(1).join('/');
 const readTime = (body: string | undefined) => Math.max(1, Math.round((body ?? '').split(/\s+/).length / 200));
+const contactNum = posts.length > 0 ? '05' : '04';
 ---
 
 <section class="hero">
   <div class="wrap hero-grid">
-    <div>
-      <span class="status-pill"><span class="status-dot"></span>{t.hero.badge}</span>
-      <div class="mono" style="margin-top:22px;">{t.hero.eyebrow}</div>
-      <h1>{t.hero.title}</h1>
+    <div class="hero-copy">
+      <div class="status-line">
+        <span class="status-beacon" aria-hidden="true"></span>
+        <span>{t.hero.badge}</span>
+      </div>
+      <div class="hero-eyebrow">
+        <span class="pixel-tag">[ 00 ]</span>
+        <span class="mono">{t.hero.eyebrow}</span>
+      </div>
+      <h1>{t.hero.title}<span class="h1-cursor" aria-hidden="true"></span></h1>
       <p class="hero-lead">{t.hero.lead}</p>
       <div class="actions">
-        <a class="btn btn-primary" href="#work">{t.hero.workCta} ↓</a>
+        <a class="btn btn-primary" href="#work">{t.hero.workCta} <span aria-hidden="true">↓</span></a>
         <a class="btn" href={cvHref} target="_blank" rel="noopener">{t.hero.cvCta}</a>
-        <a class="btn btn-ghost" href={`mailto:${LINKS.email}`}>{t.hero.contactCta}</a>
+        <a class="btn" href={`mailto:${LINKS.email}`}>{t.hero.contactCta} <span aria-hidden="true">↗</span></a>
       </div>
     </div>
-    <aside class="hero-side" aria-label="Profile summary">
-      <div class="terminal-top"><span></span><span></span><span></span></div>
-      <div class="line"><span class="k">name</span><span class="v">Cebrián Iriarte</span></div>
-      <div class="line"><span class="k">role</span><span class="v lime">{lang === 'es' ? 'game dev · tools' : 'game dev · tools'}</span></div>
-      <div class="line"><span class="k">stack</span><span class="v cyan">Godot 4 · GDScript · C++17</span></div>
-      <div class="line"><span class="k">focus</span><span class="v">GDExtension · tooling · gameplay</span></div>
-      <div class="line"><span class="k">remote</span><span class="v">Maracaibo, VE → worldwide</span></div>
-      <div class="line"><span class="k">hours</span><span class="v">10–15 h / week</span></div>
-      <div class="line"><span class="k">status</span><span class="v lime">open · freelance / contract</span></div>
-      <div style="height:12px"></div>
-      <div class="line"><span class="k">now</span><span class="v">{t.hero.currently}</span></div>
+
+    <aside class="hero-plate" aria-label={lang === 'es' ? 'Resumen de perfil' : 'Profile summary'}>
+      <div class="plate-head">
+        <span class="pixel-tag">PLATE_00</span>
+        <span class="mono">CI // PROFILE</span>
+        <span class="plate-live"><i aria-hidden="true"></i>LIVE</span>
+      </div>
+      <div class="blueprint" aria-hidden="true">
+        <svg class="blueprint-svg" viewBox="0 0 440 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="220" cy="100" r="98" stroke="#eef4ff" stroke-opacity=".12" />
+          <circle cx="220" cy="100" r="78" stroke="#eef4ff" stroke-opacity=".22" stroke-dasharray="3 6" />
+          <circle cx="220" cy="100" r="56" stroke="#38bdf8" stroke-opacity=".85" stroke-width="1.2" />
+          <line x1="0" y1="100" x2="440" y2="100" stroke="#eef4ff" stroke-opacity=".12" />
+          <line x1="220" y1="0" x2="220" y2="200" stroke="#eef4ff" stroke-opacity=".12" />
+          <g stroke="#eef4ff" stroke-opacity=".45">
+            <line x1="220" y1="2" x2="220" y2="12" />
+            <line x1="220" y1="188" x2="220" y2="198" />
+            <line x1="122" y1="100" x2="132" y2="100" />
+            <line x1="308" y1="100" x2="318" y2="100" />
+          </g>
+          <g stroke="#38bdf8" stroke-width="1.5" stroke-opacity=".9">
+            <path d="M28 40 V24 H44" />
+            <path d="M396 24 H412 V40" />
+            <path d="M28 160 V176 H44" />
+            <path d="M396 176 H412 V160" />
+          </g>
+          <circle cx="122" cy="100" r="4" fill="#38bdf8" />
+          <circle cx="308" cy="100" r="4" fill="#eef4ff" />
+          <circle cx="220" cy="22" r="3" fill="#eef4ff" />
+          <circle cx="220" cy="178" r="3" fill="#4f8cff" />
+          <path d="M300 46 L330 28 H368" stroke="#eef4ff" stroke-opacity=".35" />
+          <path d="M140 154 L110 172 H72" stroke="#eef4ff" stroke-opacity=".35" />
+        </svg>
+        <div class="blueprint-core"><Emblem /></div>
+        <span class="bp-label bp-tl">FIG. 01</span>
+        <span class="bp-label bp-tr">64×64 PX</span>
+        <span class="bp-label bp-bl">ENGINE / TOOLS</span>
+        <span class="bp-label bp-br">REV. 2026.12</span>
+      </div>
+      <div class="terminal">
+        <div class="terminal-bar">
+          <span class="terminal-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="mono">cebrian@studio: ~/profile</span>
+        </div>
+        <div class="terminal-body">
+          <div class="t-line cmd"><span class="t-prompt" aria-hidden="true">$</span><span>cat profile.txt</span></div>
+          <div class="t-line"><span class="k">name</span><span class="v">Cebrián Iriarte</span></div>
+          <div class="t-line"><span class="k">role</span><span class="v accent">game dev · tools</span></div>
+          <div class="t-line"><span class="k">stack</span><span class="v blue">Godot 4 · GDScript · C++17</span></div>
+          <div class="t-line"><span class="k">focus</span><span class="v">GDExtension · tooling · gameplay</span></div>
+          <div class="t-line"><span class="k">remote</span><span class="v">Maracaibo, VE → worldwide</span></div>
+          <div class="t-line"><span class="k">hours</span><span class="v">10–15 h / week</span></div>
+          <div class="t-line"><span class="k">status</span><span class="v accent">open · freelance / contract</span></div>
+          <div class="t-line now"><span class="k">now</span><span class="v">{t.hero.currently}</span></div>
+        </div>
+      </div>
     </aside>
   </div>
-</section>
-
-<section id="work" class="divider">
   <div class="wrap">
-    <div class="section-head">
-      <div class="mono">{t.work.eyebrow}</div>
-      <h2>{t.work.title}</h2>
-      <p>{t.work.lead}</p>
-    </div>
-
-    <div class="projects">
-      {featured.map((p) => (
-        <article class="project" style={`--accent:${p.accent};`}>
-          <div class="project-cover">
-            <span class="mark">{p.mark}</span>
-            <span class="cover-label">{p.kicker}</span>
-          </div>
-          <div class="project-body">
-            <div class="project-meta">
-              <span class="project-kicker">{t.work.featured} · {p.kicker}</span>
-              <span class="project-period">{p.period}</span>
-            </div>
-            <h3>{p.title}</h3>
-            <p>{p.summary}</p>
-            <p class="role"><strong>{lang === 'es' ? 'Rol' : 'Role'}:</strong> {p.role}</p>
-            <ul>
-              {p.bullets.map((b) => <li>{b}</li>)}
-            </ul>
-            <div class="chips">
-              {p.stack.map((s) => <span class="chip">{s}</span>)}
-            </div>
-            <div class="project-foot">
-              {p.link && <a class="link-btn primary" href={p.link} target="_blank" rel="noopener">{t.work.links.repo} ↗</a>}
-              {p.demo && <a class="link-btn primary" href={p.demo} target="_blank" rel="noopener">{t.work.links.demo} ↗</a>}
-              {p.status && <span class="tag-status">{p.status}</span>}
-            </div>
-          </div>
-        </article>
-      ))}
-    </div>
-
-    <div class="section-head" style="margin-top:64px; margin-bottom:26px;">
-      <h2 style="font-size:clamp(1.6rem,3vw,2.1rem);">{t.work.moreTitle}</h2>
-      <p>{t.work.moreLead}</p>
-    </div>
-
-    <div class="projects">
-      {other.map((p) => (
-        <article class="project" style={`--accent:${p.accent};`}>
-          <div class="project-cover">
-            <span class="mark">{p.mark}</span>
-            <span class="cover-label">{p.kicker}</span>
-          </div>
-          <div class="project-body">
-            <div class="project-meta">
-              <span class="project-kicker">{p.kicker}</span>
-              <span class="project-period">{p.period}</span>
-            </div>
-            <h3>{p.title}</h3>
-            <p>{p.summary}</p>
-            <p class="role"><strong>{lang === 'es' ? 'Rol' : 'Role'}:</strong> {p.role}</p>
-            <div class="chips">
-              {p.stack.map((s) => <span class="chip">{s}</span>)}
-            </div>
-            <div class="project-foot">
-              {p.link && <a class="link-btn primary" href={p.link} target="_blank" rel="noopener">{t.work.links.repo} ↗</a>}
-              {p.status && <span class="tag-status">{p.status}</span>}
-            </div>
-          </div>
-        </article>
-      ))}
-    </div>
-
-    <div class="extra-grid" style="margin-top:22px;">
-      {t.extraProjects.map((p: any) => (
-        <div class="extra-card">
-          <h4>{p.title}</h4>
-          <p>{p.desc}</p>
-          <div class="chips"><span class="chip">{p.stack}</span></div>
-          <div class="extra-links">
-            {p.link && <a href={p.link} target="_blank" rel="noopener">{t.work.links.repo} ↗</a>}
-            {p.demo && <a href={p.demo} target="_blank" rel="noopener">{t.work.links.demo} ↗</a>}
-          </div>
-        </div>
-      ))}
+    <div class="spec-rail" aria-hidden="true">
+      <span><b>01</b> GODOT 4 · GDSCRIPT</span>
+      <span><b>02</b> C++17 · GDEXTENSION</span>
+      <span><b>03</b> REMOTE · 10–15 H/WEEK</span>
+      <span><b>04</b> OPEN · FREELANCE / CONTRACT</span>
     </div>
   </div>
 </section>
 
-<section id="stack" class="divider">
-  <div class="wrap">
-    <div class="section-head">
-      <div class="mono">{t.stackSection.eyebrow}</div>
-      <h2>{t.stackSection.title}</h2>
-    </div>
-    <div class="stack-grid">
-      {t.stackSection.groups.map((g: any) => (
-        <div class="stack-card">
-          <h3>{g.name}</h3>
-          <div class="chips">
-            {g.items.map((item: string) => <span class="chip">{item}</span>)}
-          </div>
-        </div>
-      ))}
-    </div>
-  </div>
-</section>
-
-<section id="about" class="divider">
-  <div class="wrap">
-    <div class="section-head">
-      <div class="mono">{t.about.eyebrow}</div>
-      <h2>{t.about.title}</h2>
-    </div>
-    <div class="about-grid">
-      <div class="about-copy">
-        <p>{t.about.p1}</p>
-        <p>{t.about.p2}</p>
-        <p>{t.about.p3}</p>
+<div class="paper-zone">
+  <section id="work" class="section work-section">
+    <div class="wrap">
+      <div class="section-head editorial">
+        <div class="section-tag"><span class="pixel">01</span><span class="mono">{t.work.eyebrow}</span></div>
+        <h2>{t.work.title}</h2>
+        <p>{t.work.lead}</p>
       </div>
-      <div class="facts">
-        {t.about.facts.map((f: any) => (
-          <div class="fact">
-            <div class="label">{f.label}</div>
-            <div class="value">{f.value}</div>
+
+      <div class="projects">
+        {featured.map((p) => <ProjectCard project={p} lang={lang} index={indexOf(p.id)} />)}
+      </div>
+
+      <div class="section-head editorial sub-head">
+        <div class="section-tag"><span class="pixel">01.B</span><span class="mono">{lang === 'es' ? 'Archivo' : 'Archive'}</span></div>
+        <h2>{t.work.moreTitle}</h2>
+        <p>{t.work.moreLead}</p>
+      </div>
+
+      <div class="projects projects-compact">
+        {other.map((p) => <ProjectCard project={p} lang={lang} index={indexOf(p.id)} compact />)}
+      </div>
+
+      <div class="extra-head">
+        <span class="pixel-tag">EXTRA_{String(t.extraProjects.length).padStart(2, '0')}</span>
+        <span class="mono">{lang === 'es' ? 'Otros experimentos' : 'Other experiments'}</span>
+      </div>
+      <div class="extra-grid">
+        {t.extraProjects.map((p: any, i: number) => (
+          <article class="extra-card">
+            <div class="extra-card-head">
+              <span class="extra-idx">A.{String(i + 1).padStart(2, '0')}</span>
+              <span class="extra-arrow" aria-hidden="true">↗</span>
+            </div>
+            <h4>{p.title}</h4>
+            <p>{p.desc}</p>
+            <div class="chips"><span class="chip">{p.stack}</span></div>
+            <div class="extra-links">
+              {p.link && <a href={p.link} target="_blank" rel="noopener">{t.work.links.repo} <span aria-hidden="true">↗</span></a>}
+              {p.demo && <a href={p.demo} target="_blank" rel="noopener">{t.work.links.demo} <span aria-hidden="true">↗</span></a>}
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section id="stack" class="section">
+    <div class="wrap">
+      <div class="section-head editorial">
+        <div class="section-tag"><span class="pixel">02</span><span class="mono">{t.stackSection.eyebrow}</span></div>
+        <h2>{t.stackSection.title}</h2>
+      </div>
+      <div class="stack-table">
+        {t.stackSection.groups.map((g: any, i: number) => (
+          <div class="stack-row">
+            <div class="stack-name">
+              <span class="stack-idx">0{i + 1}</span>
+              <h3>{g.name}</h3>
+            </div>
+            <div class="chips">
+              {g.items.map((item: string) => <span class="chip">{item}</span>)}
+            </div>
           </div>
         ))}
       </div>
     </div>
-  </div>
-</section>
+  </section>
 
-{posts.length > 0 && (
-<section id="writing" class="divider">
-  <div class="wrap">
-    <div class="section-head" style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:flex-end; gap:18px; max-width:none;">
-      <div style="max-width:620px;">
-        <div class="mono">{t.blog.eyebrow}</div>
-        <h2>{t.blog.title}</h2>
-        <p>{t.blog.lead}</p>
+  <section id="about" class="section">
+    <div class="wrap">
+      <div class="section-head editorial">
+        <div class="section-tag"><span class="pixel">03</span><span class="mono">{t.about.eyebrow}</span></div>
+        <h2>{t.about.title}</h2>
       </div>
-      <a class="link-btn" href={blogBase}>{t.nav.blog} →</a>
+      <div class="about-grid">
+        <div class="about-copy">
+          <p>{t.about.p1}</p>
+          <p>{t.about.p2}</p>
+          <p>{t.about.p3}</p>
+        </div>
+        <aside class="facts" aria-label={lang === 'es' ? 'Datos rápidos' : 'Quick facts'}>
+          {t.about.facts.map((f: any, i: number) => (
+            <div class="fact">
+              <span class="fact-idx" aria-hidden="true">0{i + 1}</span>
+              <div>
+                <div class="label">{f.label}</div>
+                <div class="value">{f.value}</div>
+              </div>
+            </div>
+          ))}
+        </aside>
+      </div>
     </div>
-    <div class="blog-grid">
-      {posts.map((post) => (
-        <a class="post-card" href={`${blogBase}${slugOf(post.id)}/`}>
-          <div class="post-meta">
-            <span>{fmtDate(post.data.date)}</span>
-            <span>{readTime(post.body)} {t.blog.minRead}</span>
-          </div>
-          <h3>{post.data.title}</h3>
-          <p>{post.data.description}</p>
-          <div class="post-tags">
-            {post.data.tags.map((tag) => <span class="chip">#{tag}</span>)}
-          </div>
-          <span class="read-more">{t.blog.readMore} →</span>
-        </a>
-      ))}
-    </div>
-  </div>
-</section>
-)}
+  </section>
 
-<section id="contact" class="divider">
+  {posts.length > 0 && (
+    <section id="writing" class="section">
+      <div class="wrap">
+        <div class="section-head editorial split-head">
+          <div>
+            <div class="section-tag"><span class="pixel">04</span><span class="mono">{t.blog.eyebrow}</span></div>
+            <h2>{t.blog.title}</h2>
+            <p>{t.blog.lead}</p>
+          </div>
+          <a class="link-btn" href={blogBase}>{t.nav.blog} <span aria-hidden="true">→</span></a>
+        </div>
+        <div class="blog-grid">
+          {posts.map((post) => (
+            <a class="post-card" href={`${blogBase}${slugOf(post.id)}/`}>
+              <div class="post-meta">
+                <span>{fmtDate(post.data.date)}</span>
+                <span>{readTime(post.body)} {t.blog.minRead}</span>
+              </div>
+              <h3>{post.data.title}</h3>
+              <p>{post.data.description}</p>
+              <div class="post-tags">
+                {post.data.tags.map((tag) => <span class="chip">#{tag}</span>)}
+              </div>
+              <span class="read-more">{t.blog.readMore} →</span>
+            </a>
+          ))}
+        </div>
+      </div>
+    </section>
+  )}
+</div>
+
+<section id="contact" class="contact-section">
   <div class="wrap">
     <div class="contact-panel">
-      <div class="mono">{t.contact.eyebrow}</div>
-      <h2>{t.contact.title}</h2>
-      <p>{t.contact.lead}</p>
-      <div class="actions">
-        <a class="btn btn-primary" href={`mailto:${LINKS.email}`}>{t.contact.email} ↗</a>
-        <a class="btn" href={cvHref} target="_blank" rel="noopener">{t.contact.cv}</a>
-        <a class="btn btn-ghost" href={cvAltHref} target="_blank" rel="noopener">{t.contact.cvEs}</a>
-        <a class="btn btn-ghost" href={LINKS.linkedin} target="_blank" rel="noopener">{t.contact.linkedin} ↗</a>
-        <a class="btn btn-ghost" href={LINKS.github} target="_blank" rel="noopener">{t.contact.github} ↗</a>
+      <div class="contact-copy">
+        <div class="section-tag"><span class="pixel">{contactNum}</span><span class="mono">{t.contact.eyebrow}</span></div>
+        <h2>{t.contact.title}</h2>
+        <p>{t.contact.lead}</p>
+        <div class="actions">
+          <a class="btn btn-primary" href={`mailto:${LINKS.email}`}>{t.contact.email} <span aria-hidden="true">↗</span></a>
+          <a class="btn" href={cvHref} target="_blank" rel="noopener">{t.contact.cv}</a>
+          <a class="btn" href={cvAltHref} target="_blank" rel="noopener">{t.contact.cvEs}</a>
+          <a class="btn" href={LINKS.linkedin} target="_blank" rel="noopener">{t.contact.linkedin} <span aria-hidden="true">↗</span></a>
+          <a class="btn" href={LINKS.github} target="_blank" rel="noopener">{t.contact.github} <span aria-hidden="true">↗</span></a>
+        </div>
+      </div>
+      <div class="contact-side" aria-hidden="true">
+        <div class="contact-emblem"><Emblem /></div>
+        <div class="contact-coords">
+          MARACAIBO, VE → WORLDWIDE<br />
+          REMOTE · 10–15 H/WEEK<br />
+          <span>EN / ES</span>
+        </div>
       </div>
     </div>
   </div>

@@ -1,0 +1,68 @@
+---
+import { copy, type Lang, type Project } from '../data/site';
+import ProjectCover from './ProjectCover.astro';
+
+interface Props {
+  project: Project;
+  lang: Lang;
+  index: number;
+  compact?: boolean;
+}
+const { project: p, lang, index, compact = false } = Astro.props;
+const t = copy[lang];
+const num = String(index + 1).padStart(2, '0');
+const videoType = p.video ? (p.video.endsWith('.webm') ? 'video/webm' : 'video/mp4') : undefined;
+---
+
+<article class:list={['project', { 'is-compact': compact }]} id={`project-${p.id}`} style={`--accent:${p.accent};`}>
+  <div class="project-plate">
+    <div class="plate-top">
+      <span class="plate-id">PRJ_{num}</span>
+      <span class="plate-stamp" aria-hidden="true">{p.mark}</span>
+    </div>
+    <div class="plate-stage">
+      {p.video ? (
+        <video
+          class="plate-media"
+          controls
+          playsinline
+          preload="metadata"
+          poster={p.poster}
+          aria-label={`${p.title} — ${p.kicker}`}
+        >
+          <source src={p.video} type={videoType} />
+        </video>
+      ) : p.image ? (
+        <img class="plate-media" src={p.image} alt={`${p.title} — ${p.kicker}`} loading="lazy" decoding="async" />
+      ) : (
+        <ProjectCover id={p.id} />
+      )}
+    </div>
+    <div class="plate-foot">
+      <span class="plate-kicker">{p.kicker}</span>
+      <span class="plate-period">{p.period}</span>
+    </div>
+  </div>
+  <div class="project-body">
+    <div class="project-top">
+      {p.featured && <span class="stamp">{t.work.featured}</span>}
+      <span class="project-num">/{num}</span>
+    </div>
+    <h3>{p.title}</h3>
+    <p class="project-summary">{p.summary}</p>
+    <p class="role"><strong>{t.work.roleLabel}.</strong> {p.role}</p>
+    {!compact && p.bullets.length > 0 && (
+      <ul>
+        {p.bullets.map((b) => <li>{b}</li>)}
+      </ul>
+    )}
+    <div class="chips">
+      {p.stack.map((s) => <span class="chip">{s}</span>)}
+    </div>
+    <div class="project-foot">
+      {p.link && <a class="link-btn primary" href={p.link} target="_blank" rel="noopener">{t.work.links.repo} <span aria-hidden="true">↗</span></a>}
+      {p.demo && <a class="link-btn primary" href={p.demo} target="_blank" rel="noopener">{t.work.links.demo} <span aria-hidden="true">↗</span></a>}
+      {p.status && <span class="tag-status">{p.status}</span>}
+    </div>
+  </div>
+</article>

@@ -2,16 +2,45 @@
 import '../styles/global.css';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
-import type { Lang } from '../data/site';
+import { copy, type Lang } from '../data/site';
 
 interface Props {
   lang: Lang;
   title: string;
   description: string;
   altPath: string;
+  ogType?: 'website' | 'article';
+  publishedTime?: string;
+  bare?: boolean;
+  noAlternates?: boolean;
+  hideLangSwitch?: boolean;
+  noindex?: boolean;
 }
-const { lang, title, description, altPath } = Astro.props;
-const canonical = new URL(Astro.url.pathname, 'https://cebgin.github.io').toString();
+const {
+  lang,
+  title,
+  description,
+  altPath,
+  ogType = 'website',
+  publishedTime,
+  bare = false,
+  noAlternates = false,
+  hideLangSwitch = false,
+  noindex = false,
+} = Astro.props;
+
+const SITE = 'https://cebgin.github.io';
+const canonical = new URL(Astro.url.pathname, SITE).toString();
+const enHref = lang === 'en' ? canonical : new URL(altPath, SITE).toString();
+const esHref = lang === 'es' ? canonical : new URL(altPath, SITE).toString();
+const ogLocale = lang === 'es' ? 'es_ES' : 'en_US';
+const ogLocaleAlt = lang === 'es' ? 'en_US' : 'es_ES';
+const t = copy[lang];
+const rssTitle =
+  lang === 'es'
+    ? 'Cebrián Iriarte — Notas de proceso (RSS)'
+    : 'Cebrián Iriarte — Process notes (RSS)';
+const ogImage = `${SITE}/og.png`;
 ---
 <!doctype html>
 <html lang={lang}>
@@ -20,31 +49,48 @@ const canonical = new URL(Astro.url.pathname, 'https://cebgin.github.io').toStri
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>{title}</title>
     <meta name="description" content={description} />
+    <meta name="theme-color" content="#060b16" />
+    <meta name="color-scheme" content="dark light" />
+    {noindex && <meta name="robots" content="noindex" />}
     <link rel="canonical" href={canonical} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="alternate" hreflang="en" href="https://cebgin.github.io/" />
-    <link rel="alternate" hreflang="es" href="https://cebgin.github.io/es/" />
-    <meta property="og:type" content="website" />
+    {!noAlternates && <link rel="alternate" hreflang="en" href={enHref} />}
+    {!noAlternates && <link rel="alternate" hreflang="es" href={esHref} />}
+    {!noAlternates && <link rel="alternate" hreflang="x-default" href={enHref} />}
+    <link rel="alternate" type="application/rss+xml" title={rssTitle} href={`${SITE}/rss.xml`} />
+    <link rel="sitemap" type="application/xml" title="Sitemap" href={`${SITE}/sitemap.xml`} />
+
+    <meta property="og:type" content={ogType} />
+    <meta property="og:site_name" content="Cebrián Iriarte" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
-    <meta property="og:image" content="https://cebgin.github.io/og.png" />
+    <meta property="og:locale" content={ogLocale} />
+    <meta property="og:locale:alternate" content={ogLocaleAlt} />
+    <meta property="og:image" content={ogImage} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Cebrián Iriarte — Game developer & tools programmer" />
+    {ogType === 'article' && publishedTime && <meta property="article:published_time" content={publishedTime} />}
+
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:image" content="https://cebgin.github.io/og.png" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Silkscreen:wght@400;700&family=Syne:wght@600;700;800&display=swap"
       rel="stylesheet"
     />
   </head>
-  <body>
-    <Header lang={lang} altPath={altPath} />
-    <main>
+  <body class={bare ? 'bare' : undefined}>
+    {!bare && <a class="skip-link" href="#main">{t.a11y.skip}</a>}
+    {!bare && <Header lang={lang} altPath={altPath} showLang={!hideLangSwitch} />}
+    <main id="main" tabindex="-1">
       <slot />
     </main>
-    <Footer lang={lang} />
+    {!bare && <Footer lang={lang} />}
   </body>
 </html>

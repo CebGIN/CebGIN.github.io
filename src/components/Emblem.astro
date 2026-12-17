@@ -1,0 +1,27 @@
+---
+interface Props {
+  class?: string;
+  title?: string;
+}
+const { class: className, title } = Astro.props;
+const a11y = title ? { role: 'img', 'aria-label': title } : { 'aria-hidden': 'true' as const };
+---
+<svg
+  class={className}
+  viewBox="0 0 62 48"
+  xmlns="http://www.w3.org/2000/svg"
+  shape-rendering="crispEdges"
+  fill="currentColor"
+  {...a11y}
+>
+  <!-- pixel C -->
+  <rect x="10" y="3" width="24" height="6" />
+  <rect x="28" y="9" width="6" height="6" />
+  <rect x="4" y="9" width="6" height="30" />
+  <rect x="28" y="33" width="6" height="6" />
+  <rect x="10" y="39" width="24" height="6" />
+  <!-- pixel I -->
+  <rect x="40" y="3" width="18" height="6" />
+  <rect x="46" y="9" width="6" height="30" />
+  <rect x="40" y="39" width="18" height="6" />
+</svg>

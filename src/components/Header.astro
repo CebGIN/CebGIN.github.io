@@ -1,24 +1,38 @@
 ---
 import { copy, type Lang } from '../data/site';
-interface Props { lang: Lang; altPath: string; }
-const { lang, altPath } = Astro.props;
+import Emblem from './Emblem.astro';
+
+interface Props {
+  lang: Lang;
+  altPath: string;
+  showLang?: boolean;
+}
+const { lang, altPath, showLang = true } = Astro.props;
 const t = copy[lang];
 const home = lang === 'es' ? '/es/' : '/';
 const blog = lang === 'es' ? '/es/blog/' : '/blog/';
+const navLabel = lang === 'es' ? 'Principal' : 'Main';
 ---
 <header class="site-header">
   <div class="wrap header-inner">
-    <a class="brand" href={home}>
-      <span class="brand-mark">CI</span>
-      <span>Cebrián Iriarte</span>
+    <a class="brand" href={home} aria-label={`Cebrián Iriarte — ${lang === 'es' ? 'inicio' : 'home'}`}>
+      <span class="brand-mark"><Emblem /></span>
+      <span class="brand-text">
+        <span class="brand-name">Cebrián Iriarte</span>
+        <span class="brand-role">GAME DEV // TOOLS</span>
+      </span>
     </a>
-    <nav class="nav" aria-label="Main">
+    <nav class="nav" aria-label={navLabel}>
       <a href={`${home}#work`}>{t.nav.work}</a>
       <a href={`${home}#stack`}>{t.nav.stack}</a>
       <a href={`${home}#about`}>{t.nav.about}</a>
       <a href={blog}>{t.nav.blog}</a>
       <a href={`${home}#contact`}>{t.nav.contact}</a>
-      <a class="lang-switch" href={altPath}>{t.langSwitch}</a>
+      {showLang && (
+        <a class="lang-switch" href={altPath} hreflang={lang === 'es' ? 'en' : 'es'} lang={lang === 'es' ? 'en' : 'es'}>
+          {t.langSwitch}
+        </a>
+      )}
     </nav>
   </div>
 </header>
