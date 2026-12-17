@@ -5,7 +5,8 @@ The portfolio is ready to look good without media (stylized covers), but real ca
 | Project | File | What to record / capture |
 |---|---|---|
 | Resonancia | `resonancia.mp4` + `resonancia-poster.jpg` | 30–45 s: onírico forest → focus/puzzle → combat with saber/blaster → station puzzle → win screen. Check with Rebecca before publishing. |
-| Iniciativa Pupitre / 31Games | `pupitre.mp4` + `pupitre-poster.jpg` | 20–30 s of the best prototype moments (platformer, racer, rope). |
+| Iniciativa Pupitre | `pupitre.mp4` + `pupitre-poster.jpg` | 20–30 s: first-person movement, elastic rope “web shooters”, kicking objects and camera feel — the long-running personal project. |
+| 31Games | `31games.mp4` + `31games-poster.jpg` | Fast 30–45 s montage of the best daily-game reels (platformer, racer, 3D FPS prototypes, rope, voley). |
 | NeedleForGodot | `needle.mp4` or `needle.gif` | Type a sentence in the smart-home demo, show the returned tool call and the scene reacting. |
 | GuayabaTUIEngine | `guayaba.png`/`.mp4` | A clean terminal screenshot of a rich scene (tabs + overlay) or a short recording navigating with mouse/keyboard. |
 | GuayabaArduinoTUI | `arduino-tui.png` | The four-tab UI with a sketch selected and monitor output visible. |
