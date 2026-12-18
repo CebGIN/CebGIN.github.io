@@ -3,7 +3,7 @@ export type Lang = 'en' | 'es';
 export const LINKS = {
   github: 'https://github.com/CebGIN',
   linkedin: 'https://www.linkedin.com/in/cebrian-iriarte-1a61b0445/',
-  email: 'iriarteN.cebrianG@gmail.com',
+  email: 'cebrian.iriarte.contact@gmail.com',
   portfolio: 'https://cebgin.github.io',
 };
 
